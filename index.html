@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>DENAcell PPOB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;font-family:Arial;background:#f4f6fb}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#0d6efd,#6610f2);
+  color:#fff;
+  padding:20px;
+  text-align:center;
+  position:relative;
+}
+.logo{font-size:32px;font-weight:bold}
+.logo span{animation:pulse 1.5s infinite;display:inline-block}
+@keyframes pulse{50%{transform:scale(1.2)}}
+
+/* BACK BUTTON */
+.back-btn{
+  position:absolute;
+  left:15px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:26px;
+  cursor:pointer;
+}
+
+/* MENU */
+.menu{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;padding:20px
+}
+.card{
+  background:#fff;border-radius:15px;padding:25px 10px;
+  text-align:center;cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.1);
+  transition:.3s
+}
+.card:hover{transform:translateY(-6px);background:#eef3ff}
+.icon{font-size:40px;animation:float 2s infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+
+/* PAGE */
+.page{display:none;padding:20px}
+input,select,button{
+  width:100%;padding:12px;margin-top:10px;
+  border-radius:8px;border:1px solid #ccc
+}
+button{
+  background:#0d6efd;color:white;
+  font-weight:bold;border:none
+}
+button:disabled{background:#999}
+
+/* QR */
+.qr-box{
+  background:#fff;padding:20px;border-radius:15px;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.1)
+}
+.qr-box img{width:220px;margin:15px 0}
+.note{
+  background:#fff3cd;
+  padding:10px;border-radius:8px;
+  margin-top:10px;font-size:14px
+}
+
+/* WHATSAPP HELP */
+.wa-help{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#25D366;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:50px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-decoration:none;
+  box-shadow:0 4px 10px rgba(0,0,0,.3);
+  z-index:999;
+}
+.wa-help span{font-size:22px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="back-btn" onclick="goBack()">⬅️</div>
+  <div class="logo">DENA<span>💡</span>cell</div>
+  <small>Layanan Musi Banyuasin</small>
+</header>
+
+<marquee>💡🚨 PROMO GEDE DENA CELL! 🚨💡
+Diskon HINGGA 70% untuk Pulsa, Listrik PLN & MEP, dan Layanan Digital lainnya ⚡📱
+Murah • Cepat • Terpercaya — Jangan sampai kelewatan!</marquee>
+
+<!-- MENU -->
+<div class="menu" id="menu">
+  <div class="card" onclick="pulsa()"><div class="icon">📱</div>Pulsa</div>
+  <div class="card" onclick="listrik('PLN')"><div class="icon">⚡</div>PLN</div>
+  <div class="card" onclick="listrik('MEP')"><div class="icon">💡⚡</div>MEP</div>
+  <div class="card" onclick="dollar()"><div class="icon">💲</div>Dollar</div>
+  <div class="card"><div class="icon">👥</div>Sosmed<br><small>Belum tersedia</small></div>
+</div>
+
+<!-- FORM -->
+<div class="page" id="formPage"></div>
+
+<!-- QR PAGE -->
+<div class="page" id="qrisPage">
+  <div class="qr-box">
+    <h3>Scan QRIS DENAcell</h3>
+
+    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgqG5uhT97BipMieonIeXudGZlfE9IU7lWnpDtCloTY-4NymA2c6OY06UIkwEU5XCTKZGXNY20FSZaSovjgGFSrBX84OR4J63ykI2mGL4JoNBl8OencH68mi1RiMEVdjJZI3ZgDS90cPNyjzokhvyo4XlMSmitBshiH8U0NsCCnbLhUNnHOFrKn_iwwaMQ/s1600/142414.jpg">
+
+    <div id="detailOrder"></div>
+
+    <div class="note">
+      Wajib upload bukti pembayaran sebelum konfirmasi
+    </div>
+
+    <input type="file" id="bukti" accept="image/*" onchange="cekUpload()">
+
+    <button id="btnKonfirmasi" disabled onclick="kirimEmail()">
+      Konfirmasi Pembayaran
+    </button>
+  </div>
+</div>
+
+<!-- WHATSAPP -->
+<a class="wa-help" href="https://wa.me/6282279622247" target="_blank">
+  <span>📩</span></a>
+
+<script>
+const email="denacellofficial@gmail.com";
+let orderData="";
+let lastPage="menu";
+
+function showPage(id){
+  menu.style.display="none";
+  formPage.style.display="none";
+  qrisPage.style.display="none";
+  document.getElementById(id).style.display="block";
+}
+
+function goBack(){
+  if(lastPage==="menu"){
+    menu.style.display="grid";
+    formPage.style.display="none";
+    qrisPage.style.display="none";
+  }else if(lastPage==="form"){
+    showPage("formPage");
+    lastPage="menu";
+  }
+}
+
+
+
+function pulsa(){
+lastPage="menu";
+showPage("formPage");
+formPage.innerHTML=`
+<h3>📱 Pulsa</h3>
+<input id="nohp" placeholder="No HP">
+<select id="op"><option>Telkomsel</option><option>Indosat</option><option>Axis</option></select>
+<select id="nom">
+<option>5.000=Rp.6.000</option>
+<option>10.000=Rp.12.000</option>
+<option>15.000=Rp.16.200</option>
+<option>20.000=Rp.21.900</option>
+<option>50.000=Rp.51.500</option>
+<option>100.000=Rp.101.000</option>
+</select>
+<button onclick="toQris('Pulsa','No HP:'+nohp.value+' | Operator:'+op.value+' | Nominal:'+nom.value)">Lanjut Pembayaran</button>
+`;
+}
+
+function listrik(j){
+lastPage="menu";
+showPage("formPage");
+formPage.innerHTML=`
+<h3>⚡ Listrik ${j}</h3>
+<input id="idp" placeholder="ID Pelanggan">
+<select id="nom">
+<option>20.000=Rp.20.000</option>
+<option>30.000=Rp.31.000</option>
+<option>50.000=Rp.52.000</option>
+<option>100.000=Rp.101.000</option>
+<option>200.000=Rp.202.000</option>
+<option>1.000.000=Rp.1.002.000</option>
+</select>
+<button onclick="toQris('Listrik ${j}','ID:'+idp.value+' | Nominal:'+nom.value)">Lanjut Pembayaran</button>
+`;
+}
+
+function dollar(){
+lastPage="menu";
+showPage("formPage");
+formPage.innerHTML=`
+<h3>💲 Convert Dollar</h3>
+<select id="nom">
+<option>1$ = 12.000</option>
+<option>2$ = 27.000</option>
+<option>5$ = 65.000</option>
+<option>10$ = 140.000</option>
+<option>100$ = 1.400.000</option>
+</select>
+<button onclick="toQris('Convert Dollar','Nominal:'+nom.value)">Lanjut Pembayaran</button>
+`;
+}
+
+function toQris(judul,data){
+lastPage="form";
+orderData=`Produk: ${judul}\n${data}\nMetode: QRIS\nStatus: Bukti pembayaran telah diupload`;
+detailOrder.innerHTML=`<b>${judul}</b><br>${data}`;
+showPage("qrisPage");
+btnKonfirmasi.disabled=true;
+bukti.value="";
+}
+
+function cekUpload(){
+btnKonfirmasi.disabled = bukti.files.length === 0;
+}
+
+function kirimEmail(){
+location.href=`mailto:${email}?subject=Konfirmasi Pembayaran DENAcell&body=${encodeURIComponent(orderData)}`;
+}
+</script>
+
+</body>
+</html>
